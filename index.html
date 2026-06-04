@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-pink: #FFD6E8;
+            --rose-pink: #FF8FAB;
+            --lavender: #CDB4DB;
+            --cream: #FFF8E7;
+            --white: #FFFFFF;
+            --text-dark: #4A3E4D;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--bg-pink), var(--lavender), var(--cream));
+            background-size: 400% 400%;
+            animation: gradientBg 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-dark);
+            position: relative;
+        }
+
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Ambient background elements */
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart-particle {
+            position: absolute;
+            color: var(--rose-pink);
+            opacity: 0.6;
+            animation: floatUp var(--duration, 6s) linear infinite;
+            font-size: var(--size, 20px);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(-10vh) translateX(var(--drift, 50px)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* PHASE 1: THE PRANK STYLES */
+        #prank-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 20px;
+            transition: opacity 0.8s ease;
+        }
+
+        .prank-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(223, 154, 184, 0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            z-index: 11;
+        }
+
+        .prank-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #d15b7c;
+        }
+
+        .prank-card p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .hint-message {
+            height: 24px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: var(--rose-pink);
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            height: 60px;
+            position: relative;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 12px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #btn-yes {
+            background-color: var(--rose-pink);
+            color: white;
+            position: relative;
+            z-index: 6;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s, box-shadow 0.3s;
+        }
+
+        #btn-yes:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(255, 143, 171, 0.5);
+        }
+
+        #btn-no {
+            background-color: #e0d1e5;
+            color: var(--text-dark);
+            position: relative;
+            z-index: 9999;
+            transition: background 0.3s, left 0.15s ease-out, top 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.3s;
+        }
+
+        /* PHASE 2: TRANSITION SCREEN */
+        #transition-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        #transition-screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .heart-stack {
+            font-size: 2.5rem;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: pulseHearts 1.5s ease infinite alternate;
+        }
+
+        @keyframes pulseHearts {
+            0% { transform: scale(0.9); }
+            100% { transform: scale(1.1); }
+        }
+
+        .loading-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--rose-pink);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-container {
+            width: 250px;
+            height: 8px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--rose-pink), var(--lavender));
+            border-radius: 10px;
+            transition: width 3s linear;
+        }
+
+        /* PHASE 3: MAIN SURPRISE PAGE */
+        #main-page {
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            position: relative;
+            z-index: 2;
+            padding: 60px 20px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        #main-page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header-section h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: #d15b7c;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        .header-section p {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: #635268;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 3-COLUMN MAIN LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* SIDE SHAPES (LEFT AND RIGHT) */
+        .shape-column {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .text-shape {
+            position: relative;
+            width: 320px;
+            height: 450px;
+            margin: 0 auto;
+        }
+
+        .shape-word {
+            position: absolute;
+            font-weight: bold;
+            color: var(--rose-pink);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transform: translate(-50%, -50%);
+            opacity: 0.85;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .shape-word:hover {
+            opacity: 1;
+            color: #d15b7c;
+            transform: translate(-50%, -50%) scale(1.15);
+            text-shadow: 0 0 5px rgba(255,143,171,0.5);
+        }
+
+        /* CENTER POLAROID */
+        .center-column {
+            display: flex;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .polaroid-card {
+            background-color: #faf6f0;
+            background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 0);
+            background-size: 24px 24px;
+            padding: 30px 30px 45px 30px;
+            border-radius: 4px;
+            box-shadow: 0 15px 35px rgba(74, 62, 77, 0.15), 0 5px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 480px;
+            transform: rotate(-1deg);
+            animation: gentleFloat 5s ease-in-out infinite alternate;
+            transition: transform 0.5s ease;
+        }
+
+        .polaroid-card:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        @keyframes gentleFloat {
+            0% { transform: translateY(0) rotate(-1deg); }
+            100% { transform: translateY(-12px) rotate(1.5deg); }
+        }
+
+        .polaroid-content {
+            background: #ffffff;
+            border: 1px solid #eae5dc;
+            padding: 25px 20px;
+            min-height: 400px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+        }
+
+        .polaroid-content h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            text-align: center;
+            color: #c44d6d;
+            margin-bottom: 25px;
+            border-bottom: 1px dashed #ebdcd0;
+            padding-bottom: 10px;
+        }
+
+        .letter-text p {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            text-align: justify;
+            color: #443747;
+            font-weight: 500;
+        }
+
+        .letter-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            padding-top: 30px;
+            border-top: 1px dashed rgba(205, 180, 219, 0.5);
+        }
+
+        footer h4 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d15b7c;
+            margin-bottom: 8px;
+        }
+
+        footer p {
+            font-size: 0.9rem;
+            color: #8c7694;
+            font-weight: 600;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+            .shape-column {
+                order: 2;
+            }
+            .center-column {
+                order: 1;
+            }
+            #right-column {
+                order: 3;
+            }
+            .text-shape {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-section h1 { font-size: 2.5rem; }
+            .polaroid-card { padding: 20px 20px 35px 20px; }
+            .polaroid-content { padding: 20px 15px; }
+            .text-shape { width: 280px; }
+            .shape-word { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-container"></div>
+
+    <div id="prank-screen">
+        <div class="prank-card">
+            <h2>wait weyt wet wit😌</h2>
+            <p>I have a very important question for you</p>
+
+            <h2 style="margin-top:15px; color:#d15b7c; font-size:2rem;">
+                Do You Love Me?🥺
+            </h2>
+            <div class="hint-message" id="hint-text"></div>
+            <div class="btn-container" id="button-row">
+                <button class="btn" id="btn-yes">YES ❤️</button>
+                <button class="btn" id="btn-no">NO 😒</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="transition-screen">
+        <div class="heart-stack">
+            ❤️❤️❤️<br>
+        </div>
+        <div class="loading-text">Loading Something Special...</div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="load-bar"></div>
+        </div>
+    </div>
+
+    <div id="main-page">
+        <div class="header-section">
+            <h1>To The Most Special Person In My Life ❤️</h1>
+            <p>"This is only a small reminder of how much you mean to me."</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="shape-column" id="left-column">
+                <div class="text-shape" id="u-shape-container"></div>
+            </div>
+
+            <div class="center-column">
+                <div class="polaroid-card">
+                    <div class="polaroid-content">
+                        <h3>OUR STORY</h3>
+                        <div class="letter-text">
+                            <p>My love,</p>
+                            <p>I know I can be annoying sometimes. Tapos there are days na I talk too much, make silly jokes, or keep bothering you just because gusto ko da nan imo attention hihi (papansin yan). But behind all of those little things is someone who truly cares about you. No matter how busy life gets or how difficult things become, I always find myself thinking about you and hoping that you're doing okay. You have become such an important part sa'ko life, ug I never want you to forget how much you mean to me.</p>
+                            <p>Thank you for staying ha? sako through the good days and the hard days. Thank you for understanding me when I struggle to explain my feelings and for being patient when I'm not at my best. You have seen sides of me that most people never will, yet you still chose to stay. That is something I will always appreciate. Your kindness, your smile, your laughter, and even your little habits are things that make my days brighter than you probably realize.</p>
+                            <p>Gusto nako na mahibaw kaw na you never have to carry your problems alone. Whenever you feel tired, stressed, scared, or overwhelmed, please remember that I am here for you always okay?. I may not always have the perfect words or solutions, but I will always listen. I will always try my best to understand you. No matter what challenges come your way, I want to be someone you can lean on and trust when things get heavy.</p>
+                            <p>You have given me so so so many beautiful memories that I will always treasure. From the simple conversations to the moments where we laughed until our stomachs hurt, every memory with you has become special to me. Even the difficult moments have taught me how valuable our relationship is because they remind me that love is not just about happiness—it is also about staying, understanding, and choosing each other even when things are not perfect.</p>
+                            <p>As time goes on, I hope you continue to chase your dreams and become the amazing person I know you can be. I will always be proud sa imo, not only because of your achievements but because of the person you are. No matter where life takes us, I want you to remember one thing: you will always have me, okay? I might not be much, but I will be by your side, cheering for you, supporting you, and loving you through every chapter of your life. labyaa❤️</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="shape-column" id="right-column">
+                <div class="text-shape" id="heart-shape-container"></div>
+            </div>
+        </div>
+
+        <footer style="position: relative; z-index: 5;">
+            <h4>Thank you for being part of my life❤️</h4>
+            <p>Made with love, just for you.</p>
+        </footer>
+    </div>
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        /* BACKGROUND PARTICLE CREATOR */
+        const particlesContainer = document.getElementById('particles-container');
+        const particlePool = ['❤️', '✨', '🌸', '💖', '☁️'];
+        
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'heart-particle';
+            particle.innerText = particlePool[Math.floor(Math.random() * particlePool.length)];
+            
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.setProperty('--duration', (Math.random() * 4 + 4) + 's');
+            particle.style.setProperty('--size', (Math.random() * 15 + 15) + 'px');
+            particle.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+            
+            particlesContainer.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 8000);
+        }
+        
+        setInterval(createParticle, 300);
+
+        /* PHASE 1: PRANK INTERACTION LOGIC */
+        const btnNo = document.getElementById('btn-no');
+        const btnYes = document.getElementById('btn-yes');
+        const hintText = document.getElementById('hint-text');
+        const prankScreen = document.getElementById('prank-screen');
+        const transitionScreen = document.getElementById('transition-screen');
+        const mainPage = document.getElementById('main-page');
+        const loadBar = document.getElementById('load-bar');
+        const bgMusic = document.getElementById('bg-music');
+        const buttonRow = document.getElementById('button-row');
+
+        const funnyMessages = [
+            "Are you sure? 😏",
+            "Think again 😌",
+            "Wrong answer 😆",
+            "Try harder 😜",
+            "No is disabled today 🤭"
+        ];
+
+        let prankCount = 0;
+        let isSwapped = false;
+        let noScale = 1;
+        let hasDodgedYet = false;
+
+        function runAway(e) {
+            if(e) e.preventDefault();
+            
+            hintText.innerText = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+            
+            // 1. Unang iwas, i-center nang swabe ang YES button para mas maging kaakit-akit i-click
+            if(!hasDodgedYet) {
+                const rowRect = buttonRow.getBoundingClientRect();
+                const yesRect = btnYes.getBoundingClientRect();
+                const centerOffset = (rowRect.width / 2) - (yesRect.width / 2) - (yesRect.left - rowRect.left);
+                
+                btnYes.style.transform = `translateX(${centerOffset}px) scale(1.1)`;
+                hasDodgedYet = true;
+            }
+
+            // 2. KUNIN ANG KASALUKUYANG POSISYON NG NO BUTTON
+            const noRect = btnNo.getBoundingClientRect();
+            
+            // Kunin ang kasalukuyang 'left' at 'top' (O gumamit ng baseline values kung unang galaw)
+            let currentX = noRect.left;
+            let currentY = noRect.top;
+            
+            if (btnNo.style.position !== 'fixed') {
+                btnNo.style.position = 'fixed';
+                btnNo.style.left = currentX + 'px';
+                btnNo.style.top = currentY + 'px';
+            }
+
+            // 3. MALIIT NA LAYO O OFFSET LANG (Maliit na hakbang o pag-iwas malapit sa kasalukuyang pwesto)
+            // Magbibigay ng random delta mula 60px hanggang 120px (pwedeng negative o positive)
+            const minMove = 60;
+            const maxMove = 120;
+            
+            let moveX = (Math.random() * (maxMove - minMove) + minMove) * (Math.random() < 0.5 ? -1 : 1);
+            let moveY = (Math.random() * (maxMove - minMove) + minMove) * (Math.random() < 0.5 ? -1 : 1);
+            
+            let targetX = currentX + moveX;
+            let targetY = currentY + moveY;
+
+            // 4. GUARANTEED BOUNDARY CLAMPING (Sinisigurong hindi lalabas kahit kailan sa window viewable area)
+            const padding = 25;
+            const maxX = window.innerWidth - btnNo.offsetWidth - padding;
+            const maxY = window.innerHeight - btnNo.offsetHeight - padding;
+            
+            // Limitahan ang galaw sa loob ng safe zone
+            targetX = Math.max(padding, Math.min(targetX, maxX));
+            targetY = Math.max(padding, Math.min(targetY, maxY));
+            
+            // Ilapat ang bagong posisyon
+            btnNo.style.left = targetX + 'px';
+            btnNo.style.top = targetY + 'px';
+
+            prankCount++;
+            if (prankCount % 3 === 0) {
+                noScale = Math.max(0.6, noScale - 0.1);
+                btnNo.style.transform = `scale(${noScale})`;
+            }
+
+            if (prankCount % 4 === 0) {
+                if(!isSwapped) {
+                    btnYes.innerText = "NO 😒";
+                    btnNo.innerText = "YES ❤️";
+                    isSwapped = true;
+                } else {
+                    btnYes.innerText = "YES ❤️";
+                    btnNo.innerText = "NO 😒";
+                    isSwapped = false;
+                }
+            }
+        }
+
+        // Action event listeners (sumusuporta sa mobile touch at hover sa desktop)
+        btnNo.addEventListener('mouseenter', runAway);
+        btnNo.addEventListener('mouseover', runAway);
+        btnNo.addEventListener('click', runAway);
+        btnNo.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            runAway(e);
+        });
+
+        /* PHASE 2 & 3: TRANSITION & SURPRISE REVEAL */
+        btnYes.addEventListener('click', () => {
+            if (isSwapped) {
+                runAway();
+                return;
+            }
+
+            bgMusic.play().then(() => {
+                console.log("Audio playing successfully.");
+            }).catch(err => {
+                console.log("Audio failed or block rules active:", err);
+            });
+
+            prankScreen.style.opacity = '0';
+            setTimeout(() => {
+                prankScreen.style.display = 'none';
+                
+                transitionScreen.classList.add('active');
+                setTimeout(() => {
+                    loadBar.style.width = '100%';
+                }, 100);
+
+                setTimeout(() => {
+                    transitionScreen.classList.remove('active');
+                    setTimeout(() => {
+                        transitionScreen.remove();
+                        mainPage.classList.add('active');
+                        
+                        generateUShape();
+                        generateHeartShape();
+                    }, 600);
+                }, 3500);
+
+            }, 800);
+        });
+
+        /* WORD SHAPE BUILDER ALGORITHMS */
+        const wordsU = ["Unique", "Understanding", "Unforgettable", "Unconditional", "Uplifting", "Unexpected Happiness", "Universe", "You"];
+        const wordsHeart = ["Love", "Forever", "Always", "Beautiful", "Mine", "Sweetheart", "Angel", "Happiness", "Smile", "Heart", "Dream", "Future", "Us", "Together"];
+
+        function generateUShape() {
+            const container = document.getElementById('u-shape-container');
+            const totalWords = 80; 
+            
+            for (let i = 0; i < totalWords; i++) {
+                const t = i / (totalWords - 1);
+                let x, y;
+                
+                if (t < 0.4) {
+                    const localT = t / 0.4;
+                    x = 40;
+                    y = 50 + localT * 250;
+                } else if (t > 0.6) {
+                    const localT = (t - 0.6) / 0.4;
+                    x = 260;
+                    y = 300 - localT * 250;
+                } else {
+                    const localT = (t - 0.4) / 0.2;
+                    const angle = Math.PI + localT * Math.PI;
+                    x = 150 + Math.cos(angle) * 110;
+                    y = 300 - Math.sin(angle) * 70;
+                }
+
+                x += (Math.random() * 16 - 8);
+                y += (Math.random() * 16 - 8);
+
+                createWordElement(container, wordsU[i % wordsU.length], x, y);
+            }
+        }
+
+        function generateHeartShape() {
+            const container = document.getElementById('heart-shape-container');
+            const totalWords = 90;
+            
+            for (let i = 0; i < totalWords; i++) {
+                const angle = (i / totalWords) * 2 * Math.PI;
+                const r = 11;
+                let x = 16 * Math.pow(Math.sin(angle), 3);
+                let y = 13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle);
+                
+                const screenX = 150 + x * r;
+                const screenY = 200 - y * r;
+
+                createWordElement(container, wordsHeart[i % wordsHeart.length], screenX, screenY);
+            }
+        }
+
+        function createWordElement(container, text, x, y) {
+            const el = document.createElement('span');
+            el.className = 'shape-word';
+            el.innerText = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            
+            const randomScale = Math.random() * 0.25 + 0.85;
+            el.style.transform = `translate(-50%, -50%) scale(${randomScale})`;
+            
+            const tints = ['#FF8FAB', '#CDB4DB', '#d15b7c', '#e07a9b', '#b388eb'];
+            el.style.color = tints[Math.floor(Math.random() * tints.length)];
+            
+            container.appendChild(el);
+        }
+    </script>
+</body>
+</html>
